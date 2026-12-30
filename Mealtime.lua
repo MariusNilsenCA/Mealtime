@@ -71,6 +71,26 @@ foodFill:SetDesaturated(true)
 foodFill:SetVertexColor(0.2, 0.8, 0.25)
 foodFill:Hide()
 
+-- where the drink and food bars overlap: teal, over the drink's fill
+local bothFill = bar:CreateTexture(nil, "ARTWORK", nil, 1)
+bothFill:SetPoint("TOPLEFT")
+bothFill:SetPoint("BOTTOMLEFT")
+if foodCoords then bothFill:SetTexture(foodFill:GetTexture()) else
+	local a = fill:GetAtlas()
+	if a then bothFill:SetAtlas(a) else bothFill:SetTexture(fill:GetTexture()) end
+end
+bothFill:SetDesaturated(true)
+bothFill:SetVertexColor(0.1, 0.75, 0.7)
+bothFill:Hide()
+
+local function Cut(tex, frac)
+	tex:SetWidth(math.max(0.01, bar:GetWidth() * frac))
+	if foodCoords then
+		local l, r, t, b = foodCoords[1], foodCoords[2], foodCoords[3], foodCoords[4]
+		tex:SetTexCoord(l, l + (r - l) * math.max(0.001, frac), t, b)
+	end
+end
+
 bar.bg = bar:CreateTexture(nil, "BACKGROUND")
 bar.bg:SetAllPoints()
 if not Atlas(bar.bg, "ui-castingbar-background") then bar.bg:SetColorTexture(0, 0, 0, 0.6) end
@@ -307,12 +327,15 @@ local function Update()
 		foodFill:Show()
 		bar.foodSpark:ClearAllPoints()
 		bar.foodSpark:SetPoint("CENTER", bar, "LEFT", bar:GetWidth() * f, 0)
-		-- (hidden while the food's edge is under the drink's fill)
+		-- (with the teal overlap both edges show, so the food spark is always on top)
 		local d = Left(drink) or 1
-		bar.foodSpark:SetShown(f > d)
+		bar.foodSpark:Show()
+		Cut(bothFill, math.min(d, f))
+		bothFill:Show()
 	else
 		foodFill:Hide()
 		bar.foodSpark:Hide()
+		bothFill:Hide()
 	end
 	if food2 then   -- both: mana and health
 		local m, mm = ManaText(false)
