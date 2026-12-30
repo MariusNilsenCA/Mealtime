@@ -5,7 +5,7 @@ A WoW Forever addon that shows drinking and eating on your player cast bar.
 - **Drinking:** the cast bar fills blue and runs down like a channeled spell, with the drink's name.
   Your mana shows under it ("Full mana" when you are full).
 - **Eating:** the same in green, with your health.
-- **Both at once:** the green food bar sits behind the blue drink bar, and each runs down on its own.
+- **Both at once:** the one with the shortest time left sits in front and comes first in the text; the other sits behind it, and each runs down on its own.
   Where the two bars overlap, the bar is teal. The text says "Drink & Food", with your mana and
   health under it.
 - A real spell cast always shows over Mealtime.

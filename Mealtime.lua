@@ -1,6 +1,6 @@
 -- Mealtime: while you drink, the player cast bar shows it as a channel: the time left on the drink,
 -- and your mana under it. With no drink but food, the food (green) and your health. Both at once:
--- the food fill behind the drink fill, each draining on its own.
+-- the one with the shortest time left in front, the other behind it, each draining on its own.
 --
 -- Taint-safe: Blizzard's cast bar is not written to. Our bar is laid over it (same place, same look)
 -- and only shows while Blizzard's bar is idle, so a real cast always wins. No controller input.
@@ -255,10 +255,10 @@ end
 -- The drink buff
 --------------------------------------------------------------------------------
 
-local drink      -- { name, duration, expires, food } in front: the drink, else the food
-local food2      -- the food, while drinking too
+local drink      -- { name, duration, expires, food } in front: the one with the shortest time left
+local food2      -- the other one, while drinking and eating at once
 
--- the drink first; with no drink, the food
+-- the drink and the food (with no drink, the food alone)
 local function FindDrink()
 	if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return end
 	local food, d
@@ -319,6 +319,8 @@ local function Update()
 	if drink.food then fill:SetVertexColor(0.2, 0.8, 0.25) else fill:SetVertexColor(0.25, 0.55, 1) end
 	local f = Left(food2)
 	if f then
+		-- (the one behind: green for food, blue for drink)
+		if food2.food then foodFill:SetVertexColor(0.2, 0.8, 0.25) else foodFill:SetVertexColor(0.25, 0.55, 1) end
 		foodFill:SetWidth(math.max(0.01, bar:GetWidth() * f))
 		if foodCoords then
 			local l, r, t, b = foodCoords[1], foodCoords[2], foodCoords[3], foodCoords[4]
@@ -342,7 +344,7 @@ local function Update()
 		local h, hm = ManaText(true)
 		local mt = m and (m >= mm and "|cff40ff40Full mana|r" or ("|cff80b0ffMana %d%%|r"):format(Pct(m, mm))) or ""
 		local ht = h and (h >= hm and "|cff40ff40Full health|r" or ("|cff60e060Health %d%%|r"):format(Pct(h, hm))) or ""
-		bar.mana:SetText(mt .. "   " .. ht)
+		bar.mana:SetText(drink.food and (ht .. "   " .. mt) or (mt .. "   " .. ht))
 		return
 	end
 	local cur, max = ManaText(drink.food)
@@ -359,10 +361,23 @@ local function Update()
 	end
 end
 
+-- both at once: the one with the shortest time left goes in front (and first in the text)
+local function TimeLeft(e)
+	if e and e.expires then return e.expires - GetTime() end
+	return math.huge
+end
+local function Order()
+	if food2 and TimeLeft(food2) < TimeLeft(drink) then drink, food2 = food2, drink end
+end
+local function BothName()
+	return drink.food and "Food & Drink" or "Drink & Food"
+end
+
 local function Scan()
 	drink, food2 = FindDrink()
+	Order()
 	if drink then
-		bar.name:SetText(food2 and "Drink & Food" or drink.name)
+		bar.name:SetText(food2 and BothName() or drink.name)
 		Place()
 		bar:Show()
 		Update()
@@ -408,8 +423,9 @@ SlashCmdList.MEALTIME = function(msg)   -- a 10 second test drink; /mealtime inf
 	food2 = nil
 	if msg == "both" then   -- /mealtime both: drinking and eating
 		food2 = { name = "Food (test)", duration = 14, expires = GetTime() + 14, food = true }
+		Order()
 	end
-	bar.name:SetText(food2 and "Drink & Food" or drink.name)
+	bar.name:SetText(food2 and BothName() or drink.name)
 	Place()
 	bar:Show()
 	Update()
