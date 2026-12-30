@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Mealtime
+## Notes: Shows drinking and eating on the player cast bar, with your mana and health.
+## Author: MariusNilsenCA
+## Version: 1.0.0
+
+Mealtime.lua
