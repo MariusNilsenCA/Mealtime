@@ -1,7 +1,8 @@
 ## Interface: 16001
 ## Title: Mealtime
+## IconTexture: Interface\Icons\INV_Misc_Fork&Knife
 ## Notes: Shows drinking and eating on the player cast bar, with your mana and health.
 ## Author: MariusNilsenCA
-## Version: v1.0.2
+## Version: v1.0.3
 
 Mealtime.lua
